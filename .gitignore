@@ -74,6 +74,7 @@ sonarqube_plugins/tests_frontend/
 ConexaoAWS.md
 prometheus-grafana.md
 PROVA.MD
+roteiro.md
 
 # Distribuição / build Python
 dist/
