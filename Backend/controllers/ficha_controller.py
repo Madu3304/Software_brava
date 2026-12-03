@@ -128,8 +128,8 @@ def get_ficha_detalhada_reposicao(
 
     return ficha
 
-@router.post("/", response_model=FichaDetalhadaReposicaoResponse, status_code=status.HTTP_201_CREATED)
-def criar_ficha_atendimento(
+@router.post("/", =FichaDetalhadaReposicaoResponse, status_code=status.HTTP_201_CREATED)
+def criar_ficha_atenresponse_modeldimento(
     dados: FichaAtendimentoCreate,
     request: Request,
     background_tasks: BackgroundTasks,

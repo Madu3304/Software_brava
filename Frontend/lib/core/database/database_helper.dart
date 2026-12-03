@@ -1,13 +1,18 @@
+import 'dart:convert';
+import 'dart:math';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path/path.dart';
-import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_sqlcipher/sqflite.dart';
 
 class DatabaseHelper {
   static final DatabaseHelper _instance = DatabaseHelper._internal();
   factory DatabaseHelper() => _instance;
   DatabaseHelper._internal();
 
+  static const String _sqlCipherKeyStorageName = 'sqlcipher_db_key_v1';
   static Database? _database;
+  final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
 
   Future<Database> get database async {
     if (_database != null) return _database!;
@@ -15,12 +20,33 @@ class DatabaseHelper {
     return _database!;
   }
 
+  /// Obtém ou gera chave aleatória de 32 bytes (AES-256) no Keystore/SecureStorage.
+  Future<String> _obterOuGerarChaveSqlCipher() async {
+    try {
+      final existente = await _secureStorage.read(key: _sqlCipherKeyStorageName);
+      if (existente != null && existente.isNotEmpty) {
+        return existente;
+      }
+      final rng = Random.secure();
+      final bytes = List<int>.generate(32, (_) => rng.nextInt(256));
+      final novaChave = base64Encode(bytes);
+      await _secureStorage.write(key: _sqlCipherKeyStorageName, value: novaChave);
+      return novaChave;
+    } catch (e) {
+      debugPrint('[DatabaseHelper] SecureStorage indisponível, usando fallback efêmero em memória: $e');
+      final rng = Random.secure();
+      return base64Encode(List<int>.generate(32, (_) => rng.nextInt(256)));
+    }
+  }
+
   Future<Database> _initDatabase() async {
     final dbPath = await getDatabasesPath();
     final path = join(dbPath, 'software_brava_samu.db');
+    final chaveSegura = await _obterOuGerarChaveSqlCipher();
 
     return await openDatabase(
       path,
+      password: chaveSegura,
       version: 6,
       onCreate: (db, version) async {
         // Tabela de Fichas de Atendimento (Offline-first com sinais vitais estruturados)

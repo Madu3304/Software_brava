@@ -14,8 +14,8 @@ dependencies:
   # Cliente HTTP exclusivo com suporte a interceptores e timeouts (F12)
   dio: ^5.4.0
 
-  # Persistência Offline-First e Banco Local (SQLite)
-  sqflite: ^2.3.0
+  # Persistência Offline-First e Banco Local Criptografado (SQLCipher AES-256)
+  sqflite_sqlcipher: ^3.1.0
   path: ^1.9.0
 
   # Detecção de rede

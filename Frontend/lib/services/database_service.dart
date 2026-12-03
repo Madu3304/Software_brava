@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_sqlcipher/sqflite.dart';
 import '../core/database/database_helper.dart';
 import '../models/ficha_model.dart';
 import '../models/unidade_model.dart';
